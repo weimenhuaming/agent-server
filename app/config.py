@@ -1,16 +1,3 @@
-"""应用配置。
-
-所有配置统一从环境变量（以及项目根目录下的 .env 文件）读取，
-并经过 pydantic 校验，拿到手的就是强类型的配置对象。
-
-用法::
-
-    from app.config import settings, get_settings
-
-    settings.app_name      # "agent-server"
-    get_settings()         # 在 FastAPI 依赖注入中使用
-"""
-
 from __future__ import annotations
 
 import json

@@ -1,6 +1,7 @@
 # ---- 环境变量（含密钥，绝不提交）----
 # 除 .env.example 外，所有 .env / .env.* 文件都不进 git
 .env
+.python-version
 .env.*
 *.env
 !.env.example
