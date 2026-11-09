@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.deepseek.com/v1"
     llm_model: str = "deepseek-chat"
+    llm_token_budget: str = "2000"
 
 
 settings = Settings()
