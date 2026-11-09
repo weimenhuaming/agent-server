@@ -1,0 +1,20 @@
+from fastapi import FastAPI
+from app.api import setup_routers
+from app.config import settings
+app = FastAPI(title=settings.app_name)
+
+setup_routers(app)
+
+def main() -> None:
+    """程序入口：启动 uvicorn 服务。"""
+    import uvicorn
+
+    uvicorn.run(
+        "app.main:app",
+        host=settings.host,
+        port=settings.port,
+        reload=True,
+    )
+
+if __name__ == "__main__":
+    main()
