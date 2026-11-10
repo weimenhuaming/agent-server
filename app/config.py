@@ -42,7 +42,7 @@ class Settings(BaseSettings):
     embed_model: str = "BAAI/bge-m3"
 
     # ---------- 向量库（Milvus） ----------
-    milvus_uri: str = "data/milvus_knowledge.db"
+    milvus_url: str = "http://127.0.0.1:19530"
     retrieval_top_k: int = 3
     retrieval_min_score: float = 0.4
 
