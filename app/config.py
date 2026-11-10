@@ -1,4 +1,5 @@
 from __future__ import annotations
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 
@@ -34,6 +35,16 @@ class Settings(BaseSettings):
     db_user: str = "root"
     db_password: str = ""
     db_name: str = "agent_server"
+
+    # ---------- 向量化（Embedding） ----------
+    embed_base_url: str = "https://api.siliconflow.cn/v1"
+    embed_api_key: str
+    embed_model: str = "BAAI/bge-m3"
+
+    # ---------- 向量库（Milvus） ----------
+    milvus_uri: str = "data/milvus_knowledge.db"
+    retrieval_top_k: int = 3
+    retrieval_min_score: float = 0.4
 
     @property
     def database_url(self) -> str:

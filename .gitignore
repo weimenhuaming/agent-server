@@ -50,3 +50,6 @@ desktop.ini
 *.log
 logs/
 tmp/
+
+# ---- 本地数据（Milvus Lite 落盘文件）----
+data/
