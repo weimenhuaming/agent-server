@@ -3,18 +3,20 @@ from pydantic import BaseModel, Field
 
 
 class ExtractRequest(BaseModel):
-    text: str = Field(min_length=1, description="用户的博客灵感、草稿或参考资料")
+    text: str = Field(min_length=1, description="用户的售后描述原文")
 
 class RequestType(str, Enum):
-    TECH = "技术分享"
-    LIFE = "生活随笔"
-    REVIEW = "产品测评"
-    TUTORIAL = "教程指南"
+    REFUND = "退款"
+    EXCHANGE = "换货"
+    REPAIR = "维修"
+    COMPLAINT = "投诉"
     OTHER = "其他"
 
-class BlogDraft(BaseModel):
-    """从用户输入中提取的博客结构。"""
+class AfterSalesTicket(BaseModel):
+    """从用户售后描述中提取的结构化工单。"""
 
-    title: str = Field(description="根据内容拟定的博客标题，要求吸引人")
-    category: RequestType = Field(description="博客分类")
-    outline: str = Field(description="用一句话或列表形式概括博客的核心大纲")
+    order_id: str | None = Field(
+        default=None, description="订单号,原文未出现则为 null,禁止编造"
+    )
+    request_type: RequestType = Field(description="用户诉求类型")
+    expected_solution: str = Field(description="用户期望的处理方案,一句话概括")

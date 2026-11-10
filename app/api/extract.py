@@ -5,7 +5,7 @@ from langchain_core.runnables import Runnable
 
 from app.core.llm.llm import get_chat_model
 from app.core.prompts.prompt import EXTRACT_PROMPT
-from app.schemas.extract import BlogDraft, ExtractRequest
+from app.schemas.extract import AfterSalesTicket, ExtractRequest
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -13,14 +13,14 @@ router = APIRouter()
 
 def get_extractor() -> Runnable:
     model = get_chat_model()
-    return EXTRACT_PROMPT | model.with_structured_output(BlogDraft)
+    return EXTRACT_PROMPT | model.with_structured_output(AfterSalesTicket)
 
 
-@router.post("/extract", response_model=BlogDraft)
+@router.post("/extract", response_model=AfterSalesTicket)
 async def extract(
     req: ExtractRequest, extractor: Runnable = Depends(get_extractor)
-) -> BlogDraft:
-    """结构化提取接口，从灵感或草稿中提取博客结构。"""
+) -> AfterSalesTicket:
+    """结构化提取接口，从售后描述中提取结构化工单。"""
     try:
         return await extractor.ainvoke({"text": req.text})
     except Exception as exc:
