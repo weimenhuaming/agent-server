@@ -26,7 +26,7 @@ def get_model() -> BaseChatModel:
 async def chat(req: ChatRequest, model: BaseChatModel = Depends(get_model)):
     """流式对话接口，SSE 返回。"""
     history = [*store.get(req.session_id), HumanMessage(req.message)]
-    history = trim_history(history, max_tokens=settings.token_budget)
+    history = trim_history(history, max_tokens=int(settings.llm_token_budget))
     messages = CUSTOMER_SERVICE_PROMPT.format_messages(history=history)
 
     async def event_stream() -> AsyncIterator[str]:

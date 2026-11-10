@@ -27,7 +27,7 @@ class Settings(BaseSettings):
 
     # ---------- 大模型 ----------
     llm_provider: str = "deepseek"
-    llm_api_key: SecretStr | None = None
+    llm_api_key: str = ""
     llm_base_url: str = "https://api.deepseek.com/v1"
     llm_model: str = "deepseek-chat"
     llm_token_budget: str = "2000"
