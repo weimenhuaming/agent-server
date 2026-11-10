@@ -72,7 +72,6 @@
             border-radius: 14px;
             font-size: 14px;
             line-height: 1.65;
-            white-space: pre-wrap;
             word-break: break-word;
         }
 
@@ -81,6 +80,7 @@
             background: #0071e3;
             color: #fff;
             border-bottom-right-radius: 4px;
+            white-space: pre-wrap;
         }
 
         .msg.ai {
@@ -95,7 +95,108 @@
             background: #fff2f2;
             color: #d70015;
             border: 1px solid #ffd6d6;
+            white-space: pre-wrap;
         }
+
+        /* ---------- 工具轨迹徽章 ---------- */
+        .tool-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .tool-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #6e6e73;
+            background: #fff;
+            border: 1px dashed #c7c7cc;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-family: ui-monospace, Consolas, monospace;
+        }
+
+        /* ---------- 工具期间打字点 ---------- */
+        .dots span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            margin-right: 4px;
+            border-radius: 50%;
+            background: #b0b0b6;
+            animation: bounce 1.2s infinite ease-in-out;
+        }
+        .dots span:nth-child(2) { animation-delay: .15s; }
+        .dots span:nth-child(3) { animation-delay: .3s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        /* ---------- markdown ---------- */
+        .md > *:first-child { margin-top: 0; }
+        .md > *:last-child { margin-bottom: 0; }
+        .md p { margin: 0 0 8px; }
+        .md h1, .md h2, .md h3, .md h4 {
+            margin: 12px 0 6px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        .md h1 { font-size: 18px; }
+        .md h2 { font-size: 16px; }
+        .md h3 { font-size: 15px; }
+        .md h4 { font-size: 14px; }
+        .md strong { font-weight: 600; }
+        .md em { font-style: italic; }
+        .md code {
+            background: #e6e6eb;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 13px;
+            font-family: ui-monospace, Consolas, monospace;
+        }
+        .md pre {
+            background: #1d1d1f;
+            color: #f2f2f7;
+            border-radius: 8px;
+            padding: 10px 12px;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+        .md pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .md ul, .md ol { margin: 6px 0 8px; padding-left: 22px; }
+        .md li { margin: 2px 0; }
+        .md blockquote {
+            border-left: 3px solid #d2d2d7;
+            padding-left: 10px;
+            color: #6e6e73;
+            margin: 8px 0;
+        }
+        .md hr { border: none; border-top: 1px solid #d2d2d7; margin: 12px 0; }
+        .md a { color: #0071e3; text-decoration: none; }
+        .md a:hover { text-decoration: underline; }
+        .md table {
+            border-collapse: collapse;
+            margin: 8px 0;
+            font-size: 13px;
+            width: 100%;
+        }
+        .md th, .md td {
+            border: 1px solid #d2d2d7;
+            padding: 5px 9px;
+            text-align: left;
+        }
+        .md th { background: #e6e6eb; font-weight: 600; }
 
         .cursor::after {
             content: "▌";
@@ -154,15 +255,15 @@
 <body>
 <div class="app">
     <header>
-        <h1>Tech &amp; Life 创作助手</h1>
+        <h1>喵喵优选 · 智能客服</h1>
         <div class="session">
-            <span>会话：<span id="sid"></span></span>
-            <button class="btn-clear" onclick="newSession()">新会话</button>
+            <span>会话：<span id="sid">新对话</span></span>
+            <button class="btn-clear" onclick="newConversation()">+ 新对话</button>
         </div>
     </header>
 
     <div id="messages">
-        <div class="hint">这是流式对话演示<br>输入内容后按 Enter 发送，Shift + Enter 换行</div>
+        <div class="hint">输入内容后按 Enter 发送，Shift + Enter 换行<br>可以问我：订单物流、退货政策、商品库存……</div>
     </div>
 
     <footer>
@@ -178,42 +279,227 @@
     const $send = document.getElementById("send");
     const $sid = document.getElementById("sid");
 
-    // ---------- 会话 id：刷新页面保持不变，点「新会话」才换 ----------
-    function loadSessionId() {
-        let id = localStorage.getItem("chat_session_id");
+    // ---------- 身份与会话 ----------
+    // user_id 稳定不变；conversation_id 由后端 done 帧回传后写入
+    function loadUserId() {
+        let id = localStorage.getItem("chat_user_id");
         if (!id) {
             id = "web-" + Math.random().toString(36).slice(2, 10);
-            localStorage.setItem("chat_session_id", id);
+            localStorage.setItem("chat_user_id", id);
         }
         return id;
     }
 
-    let sessionId = loadSessionId();
-    $sid.textContent = sessionId;
-
-    function newSession() {
-        sessionId = "web-" + Math.random().toString(36).slice(2, 10);
-        localStorage.setItem("chat_session_id", sessionId);
-        $sid.textContent = sessionId;
-        $messages.innerHTML = '<div class="hint">已开启新会话</div>';
+    function loadConversationId() {
+        const raw = localStorage.getItem("chat_conversation_id");
+        return raw ? Number(raw) : null;
     }
 
+    const userId = loadUserId();
+    let conversationId = loadConversationId();
+
+    function renderSid() {
+        $sid.textContent = conversationId ? "#" + conversationId : "新对话";
+    }
+
+    function newConversation() {
+        conversationId = null;
+        localStorage.removeItem("chat_conversation_id");
+        renderSid();
+        $messages.innerHTML = '<div class="hint">已开启新对话</div>';
+        $input.focus();
+    }
+
+    renderSid();
+
     // ---------- 渲染 ----------
-    function addMsg(text, who) {
+    function clearHint() {
         const hint = $messages.querySelector(".hint");
         if (hint) hint.remove();
+    }
 
+    function addMsg(text, who) {
+        clearHint();
         const el = document.createElement("div");
         el.className = "msg " + who;
         el.textContent = text;
         $messages.appendChild(el);
-        $messages.scrollTop = $messages.scrollHeight;
+        scrollBottom();
         return el;
+    }
+
+    // bot 气泡：外层容纳工具徽章，内层文本区
+    function addBotBubble() {
+        clearHint();
+        const wrap = document.createElement("div");
+        wrap.className = "msg ai";
+
+        const badges = document.createElement("div");
+        badges.className = "tool-badges";
+        badges.style.display = "none";
+
+        const body = document.createElement("div");
+        body.className = "md";
+
+        wrap.appendChild(badges);
+        wrap.appendChild(body);
+        $messages.appendChild(wrap);
+        scrollBottom();
+        return { wrap, badges, body };
+    }
+
+    function addToolBadge(badgesEl, name) {
+        badgesEl.style.display = "flex";
+        const b = document.createElement("span");
+        b.className = "tool-badge";
+        b.textContent = "🔧 调用了 " + name;
+        badgesEl.appendChild(b);
+    }
+
+    function showDots(body) {
+        body.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+    }
+
+    function scrollBottom() {
+        $messages.scrollTop = $messages.scrollHeight;
     }
 
     function setBusy(busy) {
         $send.disabled = busy;
         $send.textContent = busy ? "生成中" : "发送";
+    }
+
+    // ---------- markdown（零依赖，先转义再解析） ----------
+    function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    // 行内：`code`、**粗体**、*斜体*、[http(s) 链接](url)
+    function inline(text) {
+        let s = escapeHtml(text);
+        s = s.replace(/`([^`]+)`/g, (_, c) => "<code>" + c + "</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+        s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+                      '<a href="$2" target="_blank" rel="noopener">$1</a>');
+        return s;
+    }
+
+    function renderMarkdown(src) {
+        const lines = src.replace(/\r\n/g, "\n").split("\n");
+        const out = [];
+        let i = 0;
+        let listType = null;   // "ul" | "ol"
+        let para = [];
+
+        function flushPara() {
+            if (para.length) {
+                out.push("<p>" + para.map(inline).join("<br>") + "</p>");
+                para = [];
+            }
+        }
+
+        function closeList() {
+            if (listType) { out.push("</" + listType + ">"); listType = null; }
+        }
+
+        while (i < lines.length) {
+            const line = lines[i];
+
+            // 代码块
+            if (/^```/.test(line)) {
+                flushPara(); closeList();
+                const code = [];
+                i++;
+                while (i < lines.length && !/^```/.test(lines[i])) {
+                    code.push(lines[i]); i++;
+                }
+                i++; // 跳过结束 ```
+                out.push("<pre><code>" + escapeHtml(code.join("\n")) + "</code></pre>");
+                continue;
+            }
+
+            // 表格：当前行含 | 且下一行是分隔行
+            if (line.includes("|") && i + 1 < lines.length
+                && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1])
+                && lines[i + 1].includes("-")) {
+                flushPara(); closeList();
+                const cells = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+                const head = cells(line);
+                i += 2;
+                const rows = [];
+                while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+                    rows.push(cells(lines[i])); i++;
+                }
+                let t = "<table><thead><tr>" + head.map(h => "<th>" + inline(h) + "</th>").join("") + "</tr></thead><tbody>";
+                for (const r of rows) {
+                    t += "<tr>" + r.map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>";
+                }
+                t += "</tbody></table>";
+                out.push(t);
+                continue;
+            }
+
+            // 标题
+            const h = line.match(/^(#{1,4})\s+(.*)$/);
+            if (h) {
+                flushPara(); closeList();
+                const lv = h[1].length;
+                out.push("<h" + lv + ">" + inline(h[2]) + "</h" + lv + ">");
+                i++; continue;
+            }
+
+            // 分隔线
+            if (/^\s*([-*_])\s*(\1\s*){2,}$/.test(line)) {
+                flushPara(); closeList();
+                out.push("<hr>");
+                i++; continue;
+            }
+
+            // 引用
+            if (/^>\s?/.test(line)) {
+                flushPara(); closeList();
+                const buf = [];
+                while (i < lines.length && /^>\s?/.test(lines[i])) {
+                    buf.push(lines[i].replace(/^>\s?/, "")); i++;
+                }
+                out.push("<blockquote>" + buf.map(inline).join("<br>") + "</blockquote>");
+                continue;
+            }
+
+            // 有序 / 无序列表
+            const lo = line.match(/^\s*\d+\.\s+(.*)$/);
+            const lu = line.match(/^\s*[-*+]\s+(.*)$/);
+            if (lo || lu) {
+                flushPara();
+                const want = lo ? "ol" : "ul";
+                if (listType !== want) { closeList(); out.push("<" + want + ">"); listType = want; }
+                out.push("<li>" + inline((lo || lu)[1]) + "</li>");
+                i++; continue;
+            }
+
+            // 空行
+            if (!line.trim()) { flushPara(); closeList(); i++; continue; }
+
+            // 普通段落行
+            closeList();
+            para.push(line);
+            i++;
+        }
+        flushPara(); closeList();
+        return out.join("");
+    }
+
+    // ---------- SSE ----------
+    function parseSSEBlock(raw) {
+        let eventName = "message";
+        let dataStr = "";
+        for (const line of raw.split("\n")) {
+            if (line.startsWith("event:")) eventName = line.slice(6).trim();
+            else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+        }
+        return { eventName, dataStr };
     }
 
     // ---------- 发送 ----------
@@ -226,15 +512,19 @@
         addMsg(text, "user");
         setBusy(true);
 
-        const aiEl = addMsg("", "ai");
-        aiEl.classList.add("cursor");
+        const { wrap, badges, body } = addBotBubble();
+        showDots(body);
         let answer = "";
+        let gotFirstDelta = false;
 
         try {
+            const payloadBody = { user_id: userId, message: text };
+            if (conversationId !== null) payloadBody.conversation_id = conversationId;
+
             const resp = await fetch(API, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ session_id: sessionId, message: text }),
+                body: JSON.stringify(payloadBody),
             });
 
             if (!resp.ok) throw new Error("HTTP " + resp.status);
@@ -248,47 +538,65 @@
                 if (done) break;
 
                 buffer += decoder.decode(value, { stream: true });
+                const blocks = buffer.split("\n\n");
+                buffer = blocks.pop();
 
-                // 按空行切分 SSE 事件
-                const events = buffer.split("\n\n");
-                buffer = events.pop();
-
-                for (const raw of events) {
-                    let eventName = "message";
-                    let dataStr = "";
-                    for (const line of raw.split("\n")) {
-                        if (line.startsWith("event:")) eventName = line.slice(6).trim();
-                        else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
-                    }
+                for (const raw of blocks) {
+                    if (!raw.trim()) continue;
+                    const { eventName, dataStr } = parseSSEBlock(raw);
                     if (!dataStr) continue;
 
                     if (dataStr === "[DONE]") {
-                        aiEl.classList.remove("cursor");
+                        wrap.classList.remove("cursor");
                         return;
                     }
 
                     let payload;
                     try { payload = JSON.parse(dataStr); } catch { continue; }
 
-                    if (eventName === "error" || payload.message) {
-                        aiEl.classList.remove("cursor");
-                        aiEl.className = "msg error";
-                        aiEl.textContent = payload.message || "出错了";
+                    // 错误帧
+                    if (eventName === "error" || (payload.message && !payload.delta)) {
+                        wrap.classList.remove("cursor");
+                        wrap.className = "msg error";
+                        wrap.textContent = payload.message || "出错了";
                         return;
                     }
 
-                    if (payload.delta) {
+                    // 工具帧
+                    if (payload.event === "tool") {
+                        addToolBadge(badges, payload.name);
+                        showDots(body);   // 工具执行期间保持打字点
+                        continue;
+                    }
+
+                    // 结束帧
+                    if (payload.event === "done") {
+                        if (payload.conversation_id) {
+                            conversationId = payload.conversation_id;
+                            localStorage.setItem("chat_conversation_id", String(conversationId));
+                            renderSid();
+                        }
+                        continue;
+                    }
+
+                    // 文本增量
+                    if (typeof payload.delta === "string") {
+                        if (!gotFirstDelta) {
+                            gotFirstDelta = true;
+                            body.innerHTML = "";
+                        }
                         answer += payload.delta;
-                        aiEl.textContent = answer;
-                        $messages.scrollTop = $messages.scrollHeight;
+                        body.innerHTML = renderMarkdown(answer);
+                        wrap.classList.add("cursor");
+                        scrollBottom();
                     }
                 }
             }
-            aiEl.classList.remove("cursor");
+            wrap.classList.remove("cursor");
         } catch (e) {
-            aiEl.classList.remove("cursor");
-            aiEl.className = "msg error";
-            aiEl.textContent = "请求失败：" + e.message;
+            wrap.classList.remove("cursor");
+            wrap.className = "msg error";
+            wrap.textContent = "请求失败：" + e.message;
         } finally {
             setBusy(false);
             $input.focus();
