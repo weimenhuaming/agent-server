@@ -1,18 +1,14 @@
 from __future__ import annotations
-from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BASE_DIR / ".env"
 
 
 class Settings(BaseSettings):
-    """应用配置项。
-
-    每个字段都会按「字段名（不区分大小写）」从环境变量或 .env 中读取，
-    例如 ``app_name`` 对应 ``APP_NAME``。
-    """
-
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",  # .env 里存在但未声明的变量不报错
         case_sensitive=False,
@@ -23,7 +19,7 @@ class Settings(BaseSettings):
 
     # ---------- 服务监听 ----------
     host: str = "127.0.0.1"
-    port: int = Field(default=8000, ge=1, le=65535)
+    port: int = 8000
 
     # ---------- 大模型 ----------
     llm_provider: str = "deepseek"
