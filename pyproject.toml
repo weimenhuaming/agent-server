@@ -3,20 +3,27 @@ name = "agent-server"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "asyncmy>=0.2.9",
+    "cryptography>=50.0.2",
     "fastapi>=0.162.2",
     "langchain>=1.4.9",
     "langchain-openai>=1.7.4",
     "pydantic>=2.14.3",
     "pydantic-settings>=2.16.2",
+    "sqlalchemy[asyncio]>=2.0.0",
     "uvicorn>=0.54.0",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-asyncio>=1.4.1.post1",
 ]
 
 [tool.pytest.ini_options]
 # 把项目根目录加入 sys.path，测试里才能直接 `from app.config import ...`
 pythonpath = ["."]
 testpaths = ["tests"]
+# pytest-asyncio：开启异步测试
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

@@ -28,5 +28,20 @@ class Settings(BaseSettings):
     llm_model: str = "deepseek-chat"
     llm_token_budget: str = "2000"
 
+    # ---------- 数据库 ----------
+    db_host: str = "127.0.0.1"
+    db_port: int = 3306
+    db_user: str = "root"
+    db_password: str = ""
+    db_name: str = "agent_server"
+
+    @property
+    def database_url(self) -> str:
+        """异步连接串，驱动用 asyncmy（MySQL）。"""
+        return (
+            f"mysql+asyncmy://{self.db_user}:{self.db_password}"
+            f"@{self.db_host}:{self.db_port}/{self.db_name}?charset=utf8mb4"
+        )
+
 
 settings = Settings()
