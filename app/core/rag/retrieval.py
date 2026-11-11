@@ -1,0 +1,22 @@
+"""在线检索：问题向量化 → Milvus Top-K → 阈值过滤。"""
+
+from app.config import settings
+from app.core.rag import embedding
+from app.infras.vector import milvus_client
+
+
+async def search_knowledge(
+    query: str,
+    top_k: int | None = None,
+    min_score: float | None = None,
+    client=None,
+) -> list[dict]:
+    """语义检索知识库，返回 [{"id","score","question","answer"}]，已按 min_score 过滤。"""
+    top_k = top_k or settings.retrieval_top_k
+    min_score = settings.retrieval_min_score if min_score is None else min_score
+
+    vector = await embedding.embed_query(query)
+    client = client or milvus_client.get_client()
+    milvus_client.ensure_collection(client)
+    hits = milvus_client.search(client, vector, top_k)
+    return [h for h in hits if h["score"] >= min_score]

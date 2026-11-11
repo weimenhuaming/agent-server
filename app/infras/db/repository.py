@@ -1,88 +1,63 @@
-from datetime import datetime
+"""数据访问层统一出口。
 
-from sqlalchemy import select
+按表拆分在各自模块里：
+    conversation_repo  会话 conversations
+    message_repo       消息 messages
+    ticket_repo        人工工单 tickets
+    knowledge_repo     知识块 knowledge_chunks
+    staging_repo       挖知识暂存 qa_extraction_staging
 
-import app.infras.db.mysqlbase as db
-from app.infras.db.models import Conversation, Faq, Message, Ticket
+这里把所有函数重新导出，调用方仍可 `from app.infras.db import repository`
+后用 `repository.create_conversation(...)` 这样访问。
+"""
 
-_TICKET_SEQ = 0
+from app.infras.db.conversation_repo import (
+    create_conversation,
+    get_conversation,
+    set_conversation_status,
+)
+from app.infras.db.knowledge_repo import (
+    count_chunks_by_content_types,
+    count_chunks_by_status,
+    insert_knowledge_chunk,
+    list_all_questions,
+    list_pending_chunks,
+    mark_chunk_vectorized,
+    set_chunk_neighbors,
+)
+from app.infras.db.message_repo import (
+    append_message,
+    list_conversations_with_messages,
+    list_messages,
+)
+from app.infras.db.staging_repo import (
+    insert_staging,
+    list_staging_by_status,
+    set_staging_status,
+)
+from app.infras.db.ticket_repo import create_ticket
 
-
-def _gen_ticket_no() -> str:
-    global _TICKET_SEQ
-    _TICKET_SEQ += 1
-    return f"T{datetime.now():%Y%m%d%H%M%S}{_TICKET_SEQ:03d}"
-
-
-async def create_conversation(user_id: str) -> int:
-    """新建会话，返回会话主键。"""
-    async with db.async_session() as s:
-        conv = Conversation(user_id=user_id)
-        s.add(conv)
-        await s.commit()
-        return conv.id
-
-
-async def get_conversation(conversation_id: int) -> Conversation | None:
-    async with db.async_session() as s:
-        return await s.get(Conversation, conversation_id)
-
-
-async def append_message(
-    conversation_id: int,
-    role: str,
-    content: str | None = None,
-    tool_calls: list | None = None,
-    tool_call_id: str | None = None,
-) -> int:
-    """追加一条消息，返回消息主键。"""
-    async with db.async_session() as s:
-        msg = Message(
-            conversation_id=conversation_id,
-            role=role,
-            content=content,
-            tool_calls=tool_calls,
-            tool_call_id=tool_call_id,
-        )
-        s.add(msg)
-        await s.commit()
-        return msg.id
-
-
-async def list_messages(conversation_id: int) -> list[Message]:
-    """按写入顺序列出某会话的全部消息。"""
-    async with db.async_session() as s:
-        result = await s.execute(
-            select(Message)
-            .where(Message.conversation_id == conversation_id)
-            .order_by(Message.id)
-        )
-        return list(result.scalars())
-
-
-async def search_faq(keyword: str) -> list[Faq]:
-    """按关键词 LIKE 检索常见问题。"""
-    async with db.async_session() as s:
-        result = await s.execute(select(Faq).where(Faq.question.like(f"%{keyword}%")))
-        return list(result.scalars())
-
-
-async def create_ticket(
-    conversation_id: int, description: str, ticket_type: str
-) -> str:
-    """建人工工单，并把会话状态置为「已转人工」。"""
-    ticket_no = _gen_ticket_no()
-    async with db.async_session() as s:
-        s.add(
-            Ticket(
-                ticket_no=ticket_no,
-                conversation_id=conversation_id,
-                description=description,
-                ticket_type=ticket_type,
-            )
-        )
-        conv = await s.get(Conversation, conversation_id)
-        if conv is not None:
-            conv.status = "已转人工"
-        await s.commit()
-    return ticket_no
+__all__ = [
+    # 会话
+    "create_conversation",
+    "get_conversation",
+    "set_conversation_status",
+    # 消息
+    "append_message",
+    "list_messages",
+    "list_conversations_with_messages",
+    # 工单
+    "create_ticket",
+    # 知识块
+    "insert_knowledge_chunk",
+    "list_pending_chunks",
+    "mark_chunk_vectorized",
+    "set_chunk_neighbors",
+    "count_chunks_by_status",
+    "list_all_questions",
+    "count_chunks_by_content_types",
+    # 暂存表
+    "insert_staging",
+    "list_staging_by_status",
+    "set_staging_status",
+]

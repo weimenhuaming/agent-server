@@ -7,11 +7,11 @@ def _client() -> AsyncOpenAI:
     """直连嵌入上游(硅基流动的 bge-m3,OpenAI 兼容)。"""
     return AsyncOpenAI(base_url=settings.embed_base_url, api_key=settings.embed_api_key)
 
-
+# 进行embedding编码操作
 async def embed_texts(texts: list[str]) -> list[list[float]]:
     resp = await _client().embeddings.create(model=settings.embed_model, input=texts)
     return [d.embedding for d in resp.data]
 
-
+# 查询（本质转化为向量，去vector里面找）
 async def embed_query(text: str) -> list[float]:
     return (await embed_texts([text]))[0]

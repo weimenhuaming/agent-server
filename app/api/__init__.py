@@ -5,9 +5,12 @@ API 模块初始化
 """
 from fastapi import APIRouter, FastAPI
 
+from app.api.admin.admin import router as admin_router
 from app.api.agent import router as agent_router
 from app.api.chat import router as chat_router
 from app.api.extract import router as extract_router
+from app.api.jobs import router as jobs_router
+from app.api.kb import router as kb_router
 
 
 # 设置路由
@@ -36,3 +39,6 @@ def setup_routers(app: FastAPI) -> None:
     app.include_router(chat_router, prefix="/api", tags=["chat"])
     app.include_router(agent_router, prefix="/api", tags=["agent"])
     app.include_router(extract_router, prefix="/api", tags=["extract"])
+    app.include_router(kb_router, prefix="/api", tags=["kb"])
+    app.include_router(jobs_router, prefix="/api", tags=["jobs"])
+    app.include_router(admin_router, prefix="/api", tags=["admin"])

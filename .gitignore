@@ -2,8 +2,6 @@
 # 除 .env.example 外，所有 .env / .env.* 文件都不进 git
 .env
 .python-version
-.env.*
-*.env
 !.env.example
 
 # ---- Python ----

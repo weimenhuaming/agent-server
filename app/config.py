@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     # ---------- 向量库（Milvus） ----------
     milvus_url: str = "http://127.0.0.1:19530"
     retrieval_top_k: int = 3
-    retrieval_min_score: float = 0.4
+    retrieval_min_score: float = 0.55
 
     @property
     def database_url(self) -> str:
