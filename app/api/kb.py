@@ -1,13 +1,14 @@
 """知识库后台 API：概览 / 切块预览 / 录入 / 向量化 / 检索自测 / 暂存表 / 材料清单。"""
 
 import logging
+import re
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 import app.infras.db.mysqlbase as db
-from app.core.rag import dedup, dualwrite, retrieval
+from app.core.rag import dualwrite, retrieval
 from app.infras.db import repository
 from app.infras.db.models import KnowledgeChunk
 from app.infras.vector import milvus_client
@@ -44,10 +45,17 @@ class SearchRequest(BaseModel):
 
 # ---------------------------------------------------------------- helpers
 
+# 归一化时只去空白与标点（\W 不含中文，中文属 \w）
+_STRIP_RE = re.compile(r"[\s\W_]+", re.UNICODE)
+
+
+def _normalize(text: str) -> str:
+    return _STRIP_RE.sub("", text.strip().lower())
+
 
 def _chunk_fingerprint(questions: str, answer: str) -> str:
     """查重指纹：问法 + 正文归一化后拼接。"""
-    return f"{dedup.normalize_question(questions)}|{dedup.normalize_question(answer)}"
+    return f"{_normalize(questions)}|{_normalize(answer)}"
 
 
 async def _existing_fingerprints() -> set[str]:

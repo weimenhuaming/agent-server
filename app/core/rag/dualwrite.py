@@ -40,8 +40,8 @@ def _batches(items: list, size: int) -> Iterator[list]:
 
 
 async def vectorize_pending(client, batch_size: int = 64) -> int:
-    """幂等可重跑：取 pending → 拼文本向量化 → Milvus upsert(PK=id) → 标 done。
-
+    """
+    幂等可重跑：取 pending → 拼文本向量化 → Milvus upsert(PK=id) → 标 done。
     崩在任意批，重跑只捡剩余 pending；Milvus 按 id upsert，天然无重。
     """
     pending = await repository.list_pending_chunks()

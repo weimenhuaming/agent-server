@@ -33,7 +33,7 @@ _JOBS: dict[str, JobSpec] = {
     ),
     "kb-mine": JobSpec(
         "kb-mine", "对话挖知识",
-        [sys.executable, "-m", "scripts.build_kb_script.mine"],
+        [sys.executable, "-m", "scripts.build_qa_memory_script.mining"],
         heavy=True,
     ),
 }

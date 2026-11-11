@@ -2,7 +2,7 @@
 
 import re
 
-# \W 不含中文（中文属 \w），故只去空白与标点
+# 归一化时只去空白与标点（\W 不含中文，中文属 \w）
 _STRIP_RE = re.compile(r"[\s\W_]+", re.UNICODE)
 
 
@@ -12,7 +12,7 @@ def normalize_question(q: str) -> str:
 
 
 def dedupe(items: list, existing_questions: list[str]) -> tuple[list, list]:
-    """去重：返回 (kept, discarded)。
+    """按归一化问法去重，返回 (kept, discarded)。
 
     items 是带 .question 属性的对象；existing_questions 是库里已有的问法。
     """
