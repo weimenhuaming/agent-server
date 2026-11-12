@@ -9,8 +9,8 @@ DIM = 1024
 FIELD_VECTOR = "dense"
 
 
-def get_client(url: str | None = None) -> MilvusClient:
-    return MilvusClient(uri=url or settings.milvus_url)
+def get_client(uri: str | None = None) -> MilvusClient:
+    return MilvusClient(uri=uri or settings.milvus_uri)
 
 
 def ensure_collection(client: MilvusClient) -> None:

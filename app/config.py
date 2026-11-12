@@ -39,12 +39,18 @@ class Settings(BaseSettings):
     # ---------- 向量化（Embedding） ----------
     embed_base_url: str = "https://api.siliconflow.cn/v1"
     embed_api_key: str
-    embed_model: str = "BAAI/bge-m3"
+    embed_model: str = "bge-m3"
 
     # ---------- 向量库（Milvus） ----------
-    milvus_url: str = "http://127.0.0.1:19530"
+    milvus_uri: str = "http://localhost:19530"
     retrieval_top_k: int = 3
-    retrieval_min_score: float = 0.55
+    retrieval_min_score: float = 0.4
+
+    # ---------- 混合检索 + 重排 ----------
+    rerank_model: str = "bge-reranker-v2-m3"
+    recall_top_k: int = 50  # dense/BM25 各召回 Top-50
+    rerank_top_k: int = 10  # 精排出 Top-10
+    rerank_min_score: float = 0.3  # 重排最高分低于此 → 检索证据低，拒答
 
     @property
     def database_url(self) -> str:
