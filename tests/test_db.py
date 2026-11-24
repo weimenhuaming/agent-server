@@ -7,7 +7,7 @@
 
 from sqlalchemy import text
 
-from app.infras.db.mysqlbase import engine
+from app.infras.db.mysql_client import engine
 
 
 async def test_connection():

@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-import app.infras.db.mysqlbase as db
+import app.infras.db.mysql_client as db
 from app.infras.db.models import Conversation, Ticket
 
 _TICKET_SEQ = 0

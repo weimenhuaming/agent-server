@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-import app.infras.db.mysqlbase as db
+import app.infras.db.mysql_client as db
 from app.infras.db.models import Conversation, Message
 
 

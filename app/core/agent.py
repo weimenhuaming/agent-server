@@ -9,10 +9,9 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from app.config import settings
 from app.core.llm.llm import get_chat_model
 from app.core.memory.memory import trim_history
-from app.core.prompts.prompt import AGENT_SYSTEM
+from app.core.llm.prompt import AGENT_SYSTEM
 from app.core.tools.infra import ToolRun, execute_tool_call
 from app.core.tools.registry import get_all_tools
-from app.infras.db import repository
 from app.infras.db.models import Message
 
 

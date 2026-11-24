@@ -13,7 +13,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.infras.db.mysqlbase import Base
+from app.infras.db.mysql_client import Base
 
 
 class Conversation(Base):

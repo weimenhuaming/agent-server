@@ -16,7 +16,7 @@ import sys
 from pydantic import BaseModel, Field
 
 from app.core.llm.llm import get_chat_model
-from app.core.prompts.prompt import MINING_PROMPT
+from app.core.llm.prompt import MINING_PROMPT
 from app.infras.db import repository
 
 

@@ -1,6 +1,6 @@
 """会话表 conversations 的增删改查。"""
 
-import app.infras.db.mysqlbase as db
+import app.infras.db.mysql_client as db
 from app.infras.db.models import Conversation
 
 
