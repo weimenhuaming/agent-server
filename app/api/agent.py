@@ -1,9 +1,11 @@
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import agent
+from app.infras.db.mysql_client import get_db
 from app.schemas.agent import AgentRequest, AgentResponse, ToolCallView, ToolResultView
 
 logger = logging.getLogger(__name__)
@@ -11,11 +13,13 @@ router = APIRouter()
 
 
 @router.post("/agent", response_model=AgentResponse)
-async def run_agent(req: AgentRequest) -> AgentResponse:
+async def run_agent(
+    req: AgentRequest, db: AsyncSession = Depends(get_db)
+) -> AgentResponse:
     """非流式对话接口：一次性返回工具轨迹与最终回答。"""
     try:
         result = await agent.run_agent_turn(
-            req.user_id, req.message, req.conversation_id
+            db, req.user_id, req.message, req.conversation_id
         )
     except agent.ConversationNotFound:
         raise HTTPException(status_code=404, detail="会话不存在")

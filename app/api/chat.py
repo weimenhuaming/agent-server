@@ -6,9 +6,11 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from langchain_core.language_models import BaseChatModel
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import agent
 from app.core.llm.llm import get_chat_model
+from app.infras.db.mysql_client import get_db
 from app.schemas.chat import ChatRequest
 
 logger = logging.getLogger(__name__)
@@ -29,10 +31,14 @@ def _sse_error(message: str) -> AsyncIterator[str]:
 
 
 @router.post("/chat")
-async def chat(req: ChatRequest, model: BaseChatModel = Depends(get_model)):
+async def chat(
+    req: ChatRequest,
+    model: BaseChatModel = Depends(get_model),
+    db: AsyncSession = Depends(get_db),
+):
     async def event_stream() -> AsyncIterator[str]:
         try:
-            async for ev in agent.chat(req.user_id, req.message, req.conversation_id, model=model):
+            async for ev in agent.chat(db, req.user_id, req.message, req.conversation_id, model=model):
                 if ev["type"] == "tool":
                     yield _sse({"event": "tool", "name": ev["name"]})
                 elif ev["type"] == "delta":

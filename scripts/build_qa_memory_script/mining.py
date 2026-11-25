@@ -11,12 +11,13 @@
 import asyncio
 
 from app.core.rag import dualwrite
-from app.infras.db import repository
+from app.infras.db.mysql_client import AsyncSessionLocal
+from app.infras.db.repo_knowledge import KnowledgeRepo
 from scripts.chunk_script.chunk import Chunk
 from scripts.build_qa_memory_script import dedup, extract_qa
 
 
-async def mine(batch_size: int = 20, model=None) -> dict:
+async def mine(db, batch_size: int = 20, model=None) -> dict:
     """挖知识全流程：分批抽取写暂存 → 整体去重 → kept 写 knowledge_chunks(pending)。"""
     sources = await extract_qa.load_conversation_texts()
     batch_no = f"mine-{len(sources)}"
@@ -30,7 +31,7 @@ async def mine(batch_size: int = 20, model=None) -> dict:
 
     # 2) 整体去重(staging 内 + 对已有 knowledge)
     staged = await repository.list_staging_by_status("extracted")
-    existing = await repository.list_all_questions()
+    existing = await KnowledgeRepo(db).list_all_questions()
     kept, discarded = dedup.dedupe(staged, existing)
     await repository.set_staging_status([s.id for s in kept], "kept")
     await repository.set_staging_status([s.id for s in discarded], "discarded")
@@ -47,7 +48,7 @@ async def mine(batch_size: int = 20, model=None) -> dict:
         for s in kept
     ]
     if chunks:
-        await dualwrite.write_pending(chunks)
+        await dualwrite.write_pending(db, chunks)
 
     return {
         "sources": len(sources),
@@ -58,7 +59,8 @@ async def mine(batch_size: int = 20, model=None) -> dict:
 
 
 async def main() -> None:
-    stats = await mine()
+    async with AsyncSessionLocal() as db:
+        stats = await mine(db)
     print(f"✅ 挖知识:{stats}")
 
 
