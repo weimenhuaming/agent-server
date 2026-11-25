@@ -32,7 +32,7 @@ def _sse_error(message: str) -> AsyncIterator[str]:
 async def chat(req: ChatRequest, model: BaseChatModel = Depends(get_model)):
     async def event_stream() -> AsyncIterator[str]:
         try:
-            async for ev in agent.stream_agent_turn(req.user_id, req.message, req.conversation_id, model=model):
+            async for ev in agent.chat(req.user_id, req.message, req.conversation_id, model=model):
                 if ev["type"] == "tool":
                     yield _sse({"event": "tool", "name": ev["name"]})
                 elif ev["type"] == "delta":

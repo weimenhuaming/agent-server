@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from infras.db.models import Conversation
+from app.infras.db.models import Conversation
+
 
 class ConversationRepo:
     def __init__(self, db: AsyncSession):

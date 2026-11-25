@@ -48,37 +48,6 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
-class Faq(Base):
-    """常见问题表。"""
-
-    __tablename__ = "faq"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    question: Mapped[str] = mapped_column(String(512))
-    answer: Mapped[str] = mapped_column(Text)
-    category: Mapped[str] = mapped_column(String(64))
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime, server_default=func.now(), onupdate=func.now()
-    )
-
-
-class Ticket(Base):
-    """人工工单表。"""
-
-    __tablename__ = "tickets"
-
-    ticket_no: Mapped[str] = mapped_column(String(32), primary_key=True)
-    conversation_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("conversations.id")
-    )
-    description: Mapped[str] = mapped_column(Text)
-    ticket_type: Mapped[str] = mapped_column(Enum("售后", "投诉", "咨询"))
-    status: Mapped[str] = mapped_column(
-        Enum("待处理", "已处理"), server_default="待处理"
-    )
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-
 
 class KnowledgeChunk(Base):
     """知识块表（MySQL 权威源）。向量存 Milvus，这里只留状态与业务字段。"""
@@ -103,18 +72,3 @@ class KnowledgeChunk(Base):
         DateTime, server_default=func.now(), onupdate=func.now()
     )
 
-
-class QaExtractionStaging(Base):
-    """对话挖知识的暂存表：抽取结果先落这里，去重后再进 knowledge_chunks。"""
-
-    __tablename__ = "qa_extraction_staging"
-
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    batch_no: Mapped[str] = mapped_column(String(64))
-    source_ref: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    question: Mapped[str] = mapped_column(Text)
-    answer: Mapped[str] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(
-        Enum("extracted", "kept", "discarded"), server_default="extracted"
-    )
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
