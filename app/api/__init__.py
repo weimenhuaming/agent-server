@@ -7,8 +7,6 @@ from fastapi import APIRouter, FastAPI
 
 from app.api.agent import router as agent_router
 from app.api.chat import router as chat_router
-from app.api.kb import router as kb_router
-
 
 # 设置路由
 def setup_routers(app: FastAPI) -> None:

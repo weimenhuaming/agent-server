@@ -30,21 +30,15 @@ def _sse_error(message: str) -> AsyncIterator[str]:
 
 @router.post("/chat")
 async def chat(req: ChatRequest, model: BaseChatModel = Depends(get_model)):
-    """流式对话接口（带工具链），SSE 返回。"""
-
     async def event_stream() -> AsyncIterator[str]:
         try:
-            async for ev in agent.stream_agent_turn(
-                req.user_id, req.message, req.conversation_id, model=model
-            ):
+            async for ev in agent.stream_agent_turn(req.user_id, req.message, req.conversation_id, model=model):
                 if ev["type"] == "tool":
                     yield _sse({"event": "tool", "name": ev["name"]})
                 elif ev["type"] == "delta":
                     yield _sse({"delta": ev["text"]})
                 elif ev["type"] == "done":
-                    yield _sse(
-                        {"event": "done", "conversation_id": ev["conversation_id"]}
-                    )
+                    yield _sse({"event": "done", "conversation_id": ev["conversation_id"]})
         except agent.ConversationNotFound:
             for f in _sse_error("会话不存在"):
                 yield f
