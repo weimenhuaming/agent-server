@@ -33,7 +33,7 @@ def _sse_error(message: str) -> AsyncIterator[str]:
 @router.post("/chat")
 async def chat(
     req: ChatRequest,
-    model: BaseChatModel = Depends(get_model),
+    model: BaseChatModel = Depends(get_model),  # 依赖注入
     db: AsyncSession = Depends(get_db),
 ):
     async def event_stream() -> AsyncIterator[str]:

@@ -20,7 +20,7 @@ from langchain_text_splitters import (
 def split_sections(md: str) -> list[Document]:
     """
     按 markdown 标题切小节，metadata 里保留 h1..h4 层级路径。
-    eg: #1 ##2 测试 #3
+    eg: #1 ##2 测试 ##3
     这样的一篇文章，切割之后会变成
     Document(
         page_content="测试",

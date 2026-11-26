@@ -1,4 +1,4 @@
-from pymilvus import CollectionSchema, DataType, FieldSchema, MilvusClient
+from pymilvus import MilvusClient
 
 from app.config import settings
 
