@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.rag import embedding
 from app.infras.db.repo_knowledge import KnowledgeRepo
 from app.infras.vector import milvus_client
-from scripts.chunk_script.chunk import Chunk
+from app.infras.vector.chunks import Chunk
 
 
 async def write_pending(db: AsyncSession, chunks: list[Chunk]) -> list[int]:
@@ -21,12 +21,9 @@ async def write_pending(db: AsyncSession, chunks: list[Chunk]) -> list[int]:
     ids: list[int] = []
     for c in chunks:
         chunk = await repo.create(
-            c.category,
             c.questions,
-            c.answer,
-            section_path=c.section_path,
+            c.content,
             content_type=c.content_type,
-            is_key_clause=c.is_key_clause,
         )
         ids.append(chunk.id)
 

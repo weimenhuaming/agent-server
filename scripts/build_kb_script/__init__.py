@@ -2,7 +2,7 @@
 
 职责：把切块结果导入知识库，并完成向量化。
 
-上游产物：scripts/chunk_script/result/all_chunks.json
+上游产物：app/infras/vector/chunks.py 的 build_chunks 切块结果
 下游去向：MySQL knowledge_chunks → Milvus knowledge 集合
 
 步骤：

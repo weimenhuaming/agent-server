@@ -9,11 +9,12 @@
 """
 
 import asyncio
+import time
 
 from app.core.rag import dualwrite
 from app.infras.db.mysql_client import AsyncSessionLocal
 from app.infras.db.repo_knowledge import KnowledgeRepo
-from scripts.chunk_script.chunk import Chunk
+from app.infras.vector.chunks import Chunk
 from scripts.build_qa_memory_script import dedup, extract_qa
 
 
@@ -37,15 +38,23 @@ async def mine(db, batch_size: int = 20, model=None) -> dict:
     await repository.set_staging_status([s.id for s in discarded], "discarded")
 
     # 3) kept 写 knowledge_chunks(pending)，之后跑 vectorize 补向量
+    now = int(time.time())
     chunks = [
         Chunk(
-            category="历史对话",
+            chunk_id=f"{batch_no}_{i + 1}",
+            doc_id=batch_no,
+            chunk_no=str(i + 1),
             questions=s.question,
-            answer=s.answer,
-            section_path="mined",
+            content=s.answer,
             content_type="mined",
+            created_at=now,
+            updated_at=now,
+            status=0,
+            is_key_clause=0,
+            section_path="mined",
+            category="历史对话",
         )
-        for s in kept
+        for i, s in enumerate(kept)
     ]
     if chunks:
         await dualwrite.write_pending(db, chunks)

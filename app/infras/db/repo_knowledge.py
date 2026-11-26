@@ -14,27 +14,21 @@ class KnowledgeRepo:
         category: str,
         questions: str,
         answer: str,
-        section_path: str | None = None,
         content_type: str | None = None,
-        is_key_clause: int = 0,
     ) -> KnowledgeChunk:
         """
         创建知识块记录
         :param category: 知识分类
         :param questions: 问法（可能多个）
         :param answer: 答案
-        :param section_path: 所属章节路径
         :param content_type: 内容类型
-        :param is_key_clause: 是否关键条款（1 是 / 0 否）
         :return: 已填充自增主键的知识块实体对象（向量化状态默认为pending）
         """
         chunk = KnowledgeChunk(
             category=category,
             questions=questions,
             answer=answer,
-            section_path=section_path,
             content_type=content_type,
-            is_key_clause=is_key_clause,
         )
         self.db.add(chunk)
         await self.db.flush()

@@ -8,8 +8,8 @@ DIM = 1024
 FIELD_VECTOR = "dense"
 
 def ensure_collection(client: MilvusClient) -> None:
-    """幂等：已存在则确保加载；不存在则按 schema 建集合 + AUTOINDEX/COSINE 索引 + 加载。
-
+    """
+    幂等：已存在则确保加载；不存在则按 schema 建集合 + AUTOINDEX/COSINE 索引 + 加载。
     主键 id = MySQL knowledge_chunks.id（auto_id=False，由我方提供），
     使重跑按 id upsert 幂等。
     """

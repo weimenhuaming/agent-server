@@ -3,8 +3,10 @@ chunks 存放各种chunk结构，以及build_chunk策略
 
 """
 import re
+import time
 from dataclasses import dataclass
-from infras.vector import chunking_strategy
+from app.infras.vector import chunking_strategy
+
 
 @dataclass
 class Chunk:
@@ -32,15 +34,25 @@ def _is_key(title: str, body: str) -> int:
 def build_chunks(
         md: str,
         content_type: str,
+        doc_id: str ,
         chunk_size: int = 400,
         overlap: int = 60,
         table_max_rows: int = 10,
 ) -> list[Chunk]:
     """
     把 Markdown 文档切成多个 Chunk（RAG 检索用）。
-    """
 
+    :param md: Markdown 原文
+    :param content_type: 内容类型，如 政策/手册，用于跨库区分
+    :param doc_id: 原文档唯一标识；不传则按 content_type + 时间戳自动生成
+    :param chunk_size: 正文递归切分的单块最大字符数
+    :param overlap: 相邻块之间的句子重叠字符数
+    :param table_max_rows: 表格每块最多保留的数据行数，超出则拆块并重贴表头
+    :return: 按文档顺序排列的 Chunk 列表
+    """
+    now = int(time.time())
     out: list[Chunk] = []
+
     # 首先按照标题切割，逐节处理
     for sec in chunking_strategy.split_sections(md):
         # 收集 h1~h4 中非空的标题，拼成层级路径
@@ -49,9 +61,11 @@ def build_chunks(
         title = path[-1] if path else content_type  # 末级标题作问题，无标题则用 content_type
         # 分类：有上级标题用上级路径；仅一级标题用该标题；无标题则用 content_type
         category = " / ".join(path[:-1]) if len(path) > 1 else (path[0] if path else content_type)
+
         body = sec.page_content.strip()  # 本节正文
         if not body:
             continue  # 空内容跳过
+
         # 按内容类型选择切分策略
         if is_table_block(body):
             # 表格：按行切，每块最多 N 行
@@ -64,12 +78,17 @@ def build_chunks(
 
         # 每片封装成一个 Chunk
         for piece in pieces:
+            chunk_no = str(len(out) + 1)
             out.append(Chunk(
-                category=category,
+                chunk_id=f"{doc_id}_{chunk_no}",
+                doc_id=doc_id,
+                chunk_no=chunk_no,
                 questions=title,
-                answer=piece,
-                section_path=section_path,
+                content=piece,
                 content_type=content_type,
+                created_at=now,
+                updated_at=now,
+                status=0,
                 is_key_clause=_is_key(title, piece),  # 标记是否关键条款
             ))
     return out
