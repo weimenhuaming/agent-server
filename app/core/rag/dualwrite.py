@@ -11,8 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.rag import embedding
 from app.infras.db.repo_knowledge import KnowledgeRepo
-from app.infras.vector import milvus_client
 from app.infras.vector.chunks import Chunk
+from app.infras.vector.vrepo_document import DocumentRepo
 
 
 async def write_pending(db: AsyncSession, chunks: list[Chunk]) -> list[int]:
@@ -21,9 +21,14 @@ async def write_pending(db: AsyncSession, chunks: list[Chunk]) -> list[int]:
     ids: list[int] = []
     for c in chunks:
         chunk = await repo.create(
-            c.questions,
-            c.content,
+            chunk_id=c.chunk_id,
+            doc_id=c.doc_id,
+            chunk_no=int(c.chunk_no),
+            questions=c.questions,
+            answer=c.content,
             content_type=c.content_type,
+            is_key_clause=c.is_key_clause,
+            status=c.status,
         )
         ids.append(chunk.id)
 
@@ -49,8 +54,8 @@ async def vectorize_pending(db: AsyncSession, client, batch_size: int = 64) -> i
     pending = await repo.list_pending()
     done = 0
     for batch in _batches(pending, batch_size):
-        # 向量化文本 = category + questions + answer 三格拼接
-        texts = [f"{r.category}\n{r.questions}\n{r.answer}" for r in batch]
+        # 向量化文本 = questions + answer 拼接
+        texts = [f"{r.questions}\n{r.answer}" for r in batch]
         vectors = await embedding.embed_texts(texts)
         rows = [
             {
@@ -58,13 +63,11 @@ async def vectorize_pending(db: AsyncSession, client, batch_size: int = 64) -> i
                 "vector": v,
                 "question": r.questions,
                 "answer": r.answer,
-                "section_path": r.section_path,
                 "content_type": r.content_type,
-                "category": r.category,
             }
             for r, v in zip(batch, vectors)
         ]
-        milvus_client.upsert_vectors(client, rows)
+        DocumentRepo(client).upsert(rows)
         for r in batch:
             await repo.mark_vectorized(r.id, str(r.id))
         # 每批提交一次：Milvus 已 upsert，状态落库后可安全重跑

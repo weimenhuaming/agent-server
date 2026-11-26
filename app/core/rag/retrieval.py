@@ -3,6 +3,8 @@
 from app.config import settings
 from app.core.rag import embedding
 from app.infras.vector import milvus_client
+from app.infras.vector.vrepo_collection import CollectionRepo
+from app.infras.vector.vrepo_document import DocumentRepo
 
 
 async def search_knowledge(
@@ -17,6 +19,6 @@ async def search_knowledge(
 
     vector = await embedding.embed_query(query)
     client = client or milvus_client.get_client()
-    milvus_client.ensure_collection(client)
-    hits = milvus_client.search(client, vector, top_k)
+    CollectionRepo(client).create()
+    hits = DocumentRepo(client).search(vector, top_k)
     return [h for h in hits if h["score"] >= min_score]

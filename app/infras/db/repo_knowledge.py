@@ -11,24 +11,36 @@ class KnowledgeRepo:
 
     async def create(
         self,
-        category: str,
+        chunk_id: str,
+        doc_id: str,
+        chunk_no: int,
         questions: str,
         answer: str,
-        content_type: str | None = None,
+        content_type: str,
+        is_key_clause: int = 0,
+        status: int = 0,
     ) -> KnowledgeChunk:
         """
         创建知识块记录
-        :param category: 知识分类
-        :param questions: 问法（可能多个）
-        :param answer: 答案
+        :param chunk_id: 块ID，格式 {doc_id}_{chunk_no}
+        :param doc_id: 原文档ID
+        :param chunk_no: 文档内分块序号
+        :param questions: 问题/标题
+        :param answer: 正文内容
         :param content_type: 内容类型
+        :param is_key_clause: 是否关键条款（0 否 / 1 是）
+        :param status: 状态（0 生效 / 1 下线）
         :return: 已填充自增主键的知识块实体对象（向量化状态默认为pending）
         """
         chunk = KnowledgeChunk(
-            category=category,
+            chunk_id=chunk_id,
+            doc_id=doc_id,
+            chunk_no=chunk_no,
             questions=questions,
             answer=answer,
             content_type=content_type,
+            is_key_clause=is_key_clause,
+            status=status,
         )
         self.db.add(chunk)
         await self.db.flush()

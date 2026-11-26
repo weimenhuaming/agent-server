@@ -71,18 +71,49 @@ class Message(Base):
 
 
 class KnowledgeChunk(Base):
-    """知识块表（MySQL 权威源）"""
+    """知识块表（MySQL 权威源），字段与 chunks.Chunk 对齐。"""
 
     __tablename__ = "knowledge_chunks"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True, comment="主键ID")
-    category: Mapped[str] = mapped_column(String(255), comment="知识分类")
-    questions: Mapped[str] = mapped_column(Text, comment="问题（可能多个）")
-    answer: Mapped[str] = mapped_column(Text, comment="答案")
-    content_type: Mapped[str | None] = mapped_column(String(32), nullable=True, comment="内容类型")
-    prev_chunk_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True, comment="前一个知识块ID（同一文档内相邻块）")
-    next_chunk_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True, comment="后一个知识块ID（同一文档内相邻块）")
-    vector_id: Mapped[str | None] = mapped_column(String(64), nullable=True, comment="向量库中对应的向量ID")
-    vectorize_status: Mapped[str] = mapped_column(Enum("pending", "done"),server_default="pending",comment="向量化状态：pending 待向量化 / done 已向量化",)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), comment="创建时间")
-    updated_at: Mapped[datetime] = mapped_column(DateTime,server_default=func.now(),onupdate=func.now(),comment="更新时间")
+    id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=True, comment="主键ID"
+    )
+    chunk_id: Mapped[str] = mapped_column(
+        String(64), unique=True, index=True, comment="块ID = doc_id_chunk_no"
+    )
+    doc_id: Mapped[str] = mapped_column(
+        String(32), index=True, comment="原文档ID，用于回源"
+    )
+    chunk_no: Mapped[int] = mapped_column(Integer, comment="分块序号")
+    questions: Mapped[str] = mapped_column(Text, comment="问题/标题，代表该块回答什么")
+    answer: Mapped[str] = mapped_column(Text, comment="正文内容，对应 Chunk.content")
+    content_type: Mapped[str] = mapped_column(String(32), comment="内容类型：faq / policy / manual")
+    is_key_clause: Mapped[int] = mapped_column(
+        Integer, server_default="0", comment="是否关键条款：0 否 / 1 是"
+    )
+    status: Mapped[int] = mapped_column(
+        Integer, server_default="0", comment="状态：0 生效 / 1 下线"
+    )
+    prev_chunk_id: Mapped[int | None] = mapped_column(
+        BigInteger, nullable=True, comment="前一个知识块ID（同一文档内相邻块）"
+    )
+    next_chunk_id: Mapped[int | None] = mapped_column(
+        BigInteger, nullable=True, comment="后一个知识块ID（同一文档内相邻块）"
+    )
+    vector_id: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, comment="向量库中对应的向量ID"
+    )
+    vectorize_status: Mapped[str] = mapped_column(
+        Enum("pending", "done"),
+        server_default="pending",
+        comment="向量化状态：pending 待向量化 / done 已向量化",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), comment="创建时间"
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now(),
+        comment="更新时间",
+    )
