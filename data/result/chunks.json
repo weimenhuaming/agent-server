@@ -1,0 +1,122 @@
+[
+  {
+    "chunk_id": "be9397b78d3d4a8194c4f4c467e63ea8_1",
+    "doc_id": "be9397b78d3d4a8194c4f4c467e63ea8",
+    "chunk_no": "1",
+    "questions": "常见问题处理时限",
+    "content": "| 问题类型 | 首次响应 | 处理时限 |\n| --- | --- | --- |\n| 退款 | 2 小时 | 3 个工作日 |\n| 换货 | 2 小时 | 5 个工作日 |\n| 维修 | 4 小时 | 7 个工作日 |\n| 投诉 | 1 小时 | 3 个工作日 |\n| 发票 | 4 小时 | 3 个工作日 |\n| 物流异常 | 2 小时 | 5 个工作日 |\n| 商品咨询 | 1 小时 | 当日 |\n| 价格保护 | 2 小时 | 3 个工作日 |\n| 账户问题 | 2 小时 | 3 个工作日 |\n| 其他 | 4 小时 | 7 个工作日 |",
+    "content_type": "manual",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 0
+  },
+  {
+    "chunk_id": "be9397b78d3d4a8194c4f4c467e63ea8_2",
+    "doc_id": "be9397b78d3d4a8194c4f4c467e63ea8",
+    "chunk_no": "2",
+    "questions": "保修说明",
+    "content": "电子类商品保修 12 个月，自签收日起算；人为损坏不在保修范围。",
+    "content_type": "manual",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 1
+  },
+  {
+    "chunk_id": "2ed59aa38e6f4ff190b8c823726b503e_1",
+    "doc_id": "2ed59aa38e6f4ff190b8c823726b503e",
+    "chunk_no": "1",
+    "questions": "退货政策是什么",
+    "content": "支持 7 天无理由退货，商品需保持完好、不影响二次销售，具体以平台售后规则为准。",
+    "content_type": "faq",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 1
+  },
+  {
+    "chunk_id": "2ed59aa38e6f4ff190b8c823726b503e_2",
+    "doc_id": "2ed59aa38e6f4ff190b8c823726b503e",
+    "chunk_no": "2",
+    "questions": "如何申请退款",
+    "content": "在「我的订单」找到对应订单点击「申请退款」，按提示提交，审核通过后原路退回。",
+    "content_type": "faq",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 1
+  },
+  {
+    "chunk_id": "2ed59aa38e6f4ff190b8c823726b503e_3",
+    "doc_id": "2ed59aa38e6f4ff190b8c823726b503e",
+    "chunk_no": "3",
+    "questions": "换货流程怎么走",
+    "content": "收到商品 7 天内可申请换货，联系客服登记后将商品寄回，平台核验无误后补发新品。",
+    "content_type": "faq",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 0
+  },
+  {
+    "chunk_id": "2ed59aa38e6f4ff190b8c823726b503e_4",
+    "doc_id": "2ed59aa38e6f4ff190b8c823726b503e",
+    "chunk_no": "4",
+    "questions": "发货时效多久",
+    "content": "现货商品付款后 48 小时内发货，预售商品以商品详情页标注的发货时间为准。",
+    "content_type": "faq",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 1
+  },
+  {
+    "chunk_id": "2ed59aa38e6f4ff190b8c823726b503e_5",
+    "doc_id": "2ed59aa38e6f4ff190b8c823726b503e",
+    "chunk_no": "5",
+    "questions": "运费怎么算",
+    "content": "单笔订单满 99 元包邮，未满收取 10 元运费，偏远地区运费另计。邮费即运费，按此规则收取。",
+    "content_type": "faq",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 1
+  },
+  {
+    "chunk_id": "2ed59aa38e6f4ff190b8c823726b503e_6",
+    "doc_id": "2ed59aa38e6f4ff190b8c823726b503e",
+    "chunk_no": "6",
+    "questions": "发票如何开具",
+    "content": "在「我的订单」-「申请开票」提交抬头与税号，电子发票将于 3 个工作日内发送至邮箱。",
+    "content_type": "faq",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 0
+  },
+  {
+    "chunk_id": "4fa349ad322d47e796896f40ef280643_1",
+    "doc_id": "4fa349ad322d47e796896f40ef280643",
+    "chunk_no": "1",
+    "questions": "适用范围",
+    "content": "自签收之日起 7 天内，商品完好、不影响二次销售的，支持无理由退货。定制类、生鲜类商品除外。",
+    "content_type": "policy",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 1
+  },
+  {
+    "chunk_id": "4fa349ad322d47e796896f40ef280643_2",
+    "doc_id": "4fa349ad322d47e796896f40ef280643",
+    "chunk_no": "2",
+    "questions": "退款时效",
+    "content": "退货商品经平台核验通过后，退款原路退回，到账时效以平台售后规则为准。",
+    "content_type": "policy",
+    "created_at": 1795706886,
+    "updated_at": 1795706886,
+    "status": 0,
+    "is_key_clause": 1
+  }
+]
