@@ -57,7 +57,6 @@ def build_chunks(
     for sec in chunking_strategy.split_sections(md):
         # 收集 h1~h4 中非空的标题，拼成层级路径
         path = [sec.metadata[k] for k in ("h1", "h2", "h3", "h4") if sec.metadata.get(k)]
-        section_path = " / ".join(path)  # 完整章节路径，如 "第三章 / 3.2 报销流程"
         title = path[-1] if path else content_type  # 末级标题作问题，无标题则用 content_type
         # 分类：有上级标题用上级路径；仅一级标题用该标题；无标题则用 content_type
         category = " / ".join(path[:-1]) if len(path) > 1 else (path[0] if path else content_type)

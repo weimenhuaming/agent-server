@@ -94,15 +94,6 @@ class KnowledgeChunk(Base):
     status: Mapped[int] = mapped_column(
         Integer, server_default="0", comment="状态：0 生效 / 1 下线"
     )
-    prev_chunk_id: Mapped[int | None] = mapped_column(
-        BigInteger, nullable=True, comment="前一个知识块ID（同一文档内相邻块）"
-    )
-    next_chunk_id: Mapped[int | None] = mapped_column(
-        BigInteger, nullable=True, comment="后一个知识块ID（同一文档内相邻块）"
-    )
-    vector_id: Mapped[str | None] = mapped_column(
-        String(64), nullable=True, comment="向量库中对应的向量ID"
-    )
     vectorize_status: Mapped[str] = mapped_column(
         Enum("pending", "done"),
         server_default="pending",

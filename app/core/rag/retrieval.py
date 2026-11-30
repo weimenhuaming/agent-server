@@ -17,8 +17,13 @@ async def search_knowledge(
     top_k = top_k or settings.retrieval_top_k
     min_score = settings.retrieval_min_score if min_score is None else min_score
 
+    # embedding化
     vector = await embedding.embed_query(query)
+
+    # 拿到client
     client = client or milvus_client.get_client()
-    CollectionRepo(client).create()
+
+    # 检索
     hits = DocumentRepo(client).search(vector, top_k)
+
     return [h for h in hits if h["score"] >= min_score]

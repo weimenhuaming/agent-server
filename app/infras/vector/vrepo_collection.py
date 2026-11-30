@@ -36,18 +36,22 @@ class CollectionRepo:
             self.client.load_collection(self.collection)
             return
 
+        # 字段严格与 chunks.Chunk 对齐（一个切块 = 向量库里的一条文档）
+        # 仅额外保留 id（主键，对应 MySQL knowledge_chunks.id）与 dense（向量本身）
         schema = CollectionSchema(
             [
-                FieldSchema("id", DataType.INT64, is_primary=True, auto_id=False),
+                FieldSchema("id", DataType.INT64, is_primary=True, auto_id=False),  # = MySQL knowledge_chunks.id
                 FieldSchema(FIELD_VECTOR, DataType.FLOAT_VECTOR, dim=DIM),
-                # text 为混合检索的中文分词字段，本章单路不用，
-                # 但与既有集合保持同构，避免 reset 后重建的 schema 与 upsert 不一致
-                FieldSchema("text", DataType.VARCHAR, max_length=16384),
-                FieldSchema("question", DataType.VARCHAR, max_length=2048),
-                FieldSchema("answer", DataType.VARCHAR, max_length=8192),
-                FieldSchema("section_path", DataType.VARCHAR, max_length=512),
+                FieldSchema("chunk_id", DataType.VARCHAR, max_length=64),  # {doc_id}_{chunk_no}
+                FieldSchema("doc_id", DataType.VARCHAR, max_length=32),  # 原文档ID，用于回源
+                FieldSchema("chunk_no", DataType.INT64),  # 文档内分块序号
+                FieldSchema("question", DataType.VARCHAR, max_length=2048),  # 对应 Chunk.questions
+                FieldSchema("answer", DataType.VARCHAR, max_length=8192),  # 对应 Chunk.content
                 FieldSchema("content_type", DataType.VARCHAR, max_length=32),
-                FieldSchema("category", DataType.VARCHAR, max_length=255),
+                FieldSchema("created_at", DataType.INT64),
+                FieldSchema("updated_at", DataType.INT64),
+                FieldSchema("status", DataType.INT64),  # 0 生效 / 1 下线
+                FieldSchema("is_key_clause", DataType.INT64),  # 0 否 / 1 是
             ]
         )
         self.client.create_collection(self.collection, schema=schema)

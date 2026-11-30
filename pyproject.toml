@@ -27,6 +27,8 @@ dev = [
 # 把项目根目录加入 sys.path，测试里才能直接 `from app.config import ...`
 pythonpath = ["."]
 testpaths = ["tests"]
+# tests/vector-test/ 下用了连字符，不是合法包名，单独指定测试文件匹配规则
+python_files = ["test_*.py", "*-test.py"]
 # pytest-asyncio：开启异步测试
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

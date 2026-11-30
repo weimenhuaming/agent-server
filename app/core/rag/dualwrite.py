@@ -61,9 +61,16 @@ async def vectorize_pending(db: AsyncSession, client, batch_size: int = 64) -> i
             {
                 "id": r.id,
                 "vector": v,
+                "chunk_id": r.chunk_id,
+                "doc_id": r.doc_id,
+                "chunk_no": r.chunk_no,
                 "question": r.questions,
                 "answer": r.answer,
                 "content_type": r.content_type,
+                "status": r.status,
+                "is_key_clause": r.is_key_clause,
+                "created_at": int(r.created_at.timestamp()) if r.created_at else 0,
+                "updated_at": int(r.updated_at.timestamp()) if r.updated_at else 0,
             }
             for r, v in zip(batch, vectors)
         ]

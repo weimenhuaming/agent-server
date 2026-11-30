@@ -1,6 +1,5 @@
 .venv/
 .env
 .python-version
-data
-tests/Dev-Log
+
 .gitignore
