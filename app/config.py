@@ -43,6 +43,7 @@ class Settings(BaseSettings):
 
     # ---------- 向量库（Milvus） ----------
     milvus_uri: str = "http://localhost:19530"
+    milvus_collection_name: str = "knowledge"
     retrieval_top_k: int = 3
     retrieval_min_score: float = 0.4
 

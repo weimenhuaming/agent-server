@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>向量库文档管理</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 24px;
+            font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: #f5f6f8; color: #1f2328;
+        }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        .sub { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+        .sub a { color: #2563eb; }
+        .card {
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+            padding: 16px 18px; margin-bottom: 16px;
+        }
+        .card h2 { font-size: 14px; margin: 0 0 12px; color: #374151; }
+        .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .field { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6b7280; }
+        input, select {
+            padding: 7px 9px; border: 1px solid #d1d5db; border-radius: 6px;
+            font-size: 14px; background: #fff;
+        }
+        input:focus, select:focus { outline: none; border-color: #2563eb; }
+        input[type=text] { min-width: 140px; }
+        input[type=number] { width: 80px; }
+        button {
+            padding: 7px 14px; border-radius: 6px; border: 1px solid #d1d5db;
+            background: #fff; font-size: 14px; cursor: pointer;
+        }
+        button:hover { background: #f3f4f6; }
+        button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+        button.primary:hover { background: #1d4ed8; }
+        button.danger { color: #b91c1c; border-color: #fca5a5; }
+        button.danger:hover { background: #fef2f2; }
+        button:disabled { opacity: .5; cursor: not-allowed; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+        th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+        th { color: #6b7280; font-weight: 500; font-size: 12px; }
+        td { word-break: break-word; }
+        td.ans { color: #4b5563; }
+        td.actions { text-align: right; white-space: nowrap; }
+        td.actions button { padding: 3px 9px; font-size: 12px; }
+        .empty { color: #9ca3af; padding: 24px 0; text-align: center; }
+        #msg {
+            padding: 10px 12px; border-radius: 6px; font-size: 13px;
+            margin-bottom: 12px; display: none; white-space: pre-wrap;
+        }
+        #msg.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        #msg.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #9ca3af; font-weight: 400; }
+        .pager { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-size: 13px; color: #6b7280; }
+        .badge {
+            display: inline-block; padding: 1px 7px; border-radius: 10px;
+            font-size: 11px; background: #eef2ff; color: #4338ca;
+        }
+        .badge.policy { background: #fef3c7; color: #92400e; }
+        .badge.manual { background: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body>
+    <h1>向量库文档管理</h1>
+    <div class="sub">
+        测试接口 · <a href="/static/collection.html">← 集合管理</a>
+    </div>
+
+    <div id="msg"></div>
+
+    <div class="card">
+        <h2>查询条件</h2>
+        <div class="row">
+            <label class="field">集合
+                <select id="collection"></select>
+            </label>
+            <label class="field">类型
+                <input type="text" id="category" placeholder="留空=全部，如 faq">
+            </label>
+            <label class="field">每页
+                <input type="number" id="pageSize" value="10" min="1" max="100">
+            </label>
+            <button class="primary" id="btnQuery">查询</button>
+            <button class="danger" id="btnClear">清空该集合</button>
+            <span class="path" id="apiHint">GET /api/docs</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>
+            文档列表
+            <span class="path" id="totalHint"></span>
+        </h2>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:80px">ID</th>
+                    <th style="width:170px">chunk_id</th>
+                    <th style="width:90px">类型</th>
+                    <th style="width:150px">问题</th>
+                    <th>正文</th>
+                    <th style="width:70px">操作</th>
+                </tr>
+            </thead>
+            <tbody id="tbody">
+                <tr><td colspan="6" class="empty">加载中…</td></tr>
+            </tbody>
+        </table>
+
+        <div class="pager">
+            <button id="prev">上一页</button>
+            <span id="pageInfo">第 1 页</span>
+            <button id="next">下一页</button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(location.search);
+        const state = {
+            collection: params.get('collection') || 'knowledge',
+            page: 1,
+            pageSize: 10,
+            category: '',
+            lastCount: 0,
+        };
+
+        const msg = document.getElementById('msg');
+        const tbody = document.getElementById('tbody');
+        const sel = document.getElementById('collection');
+
+        function show(text, ok = true) {
+            msg.textContent = text;
+            msg.className = ok ? 'ok' : 'err';
+            clearTimeout(show._t);
+            show._t = setTimeout(() => { msg.className = ''; }, 4000);
+        }
+
+        async function api(method, url, body) {
+            const opt = { method, headers: {} };
+            if (body) {
+                opt.headers['Content-Type'] = 'application/json';
+                opt.body = JSON.stringify(body);
+            }
+            const res = await fetch(url, opt);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || `${res.status} ${res.statusText}`);
+            return data;
+        }
+
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c =>
+                ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        async function loadCollections() {
+            try {
+                const list = await api('GET', '/api/collections');
+                sel.innerHTML = '';
+                if (!list.length) {
+                    const o = document.createElement('option');
+                    o.value = '';
+                    o.textContent = '（暂无集合）';
+                    sel.appendChild(o);
+                    return;
+                }
+                for (const c of list) {
+                    const o = document.createElement('option');
+                    o.value = c.name;
+                    o.textContent = `${c.name}（${c.count}）`;
+                    sel.appendChild(o);
+                }
+                if (list.some(c => c.name === state.collection)) {
+                    sel.value = state.collection;
+                } else {
+                    state.collection = list[0].name;
+                    sel.value = state.collection;
+                }
+            } catch (e) {
+                sel.innerHTML = `<option value="">加载失败</option>`;
+            }
+        }
+
+        async function load() {
+            if (!state.collection) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty">请先新建一个集合</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '<tr><td colspan="6" class="empty">加载中…</td></tr>';
+
+            const qs = new URLSearchParams({
+                collection: state.collection,
+                page: state.page,
+                page_size: state.pageSize,
+            });
+            if (state.category) qs.set('category', state.category);
+            document.getElementById('apiHint').textContent = `GET /api/docs?${qs}`;
+
+            try {
+                const rows = await api('GET', `/api/docs?${qs}`);
+                state.lastCount = rows.length;
+                document.getElementById('totalHint').textContent = '';
+                document.getElementById('pageInfo').textContent = `第 ${state.page} 页 · 本页 ${rows.length} 条`;
+                document.getElementById('prev').disabled = state.page <= 1;
+                document.getElementById('next').disabled = rows.length < state.pageSize;
+
+                if (!rows.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty">没有数据</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                for (const r of rows) {
+                    const tr = document.createElement('tr');
+                    const cls = ['faq', 'policy', 'manual'].includes(r.content_type) ? r.content_type : '';
+                    tr.innerHTML = `
+                        <td>${esc(r.id)}</td>
+                        <td class="path" style="font-size:11px">${esc(r.chunk_id)}</td>
+                        <td><span class="badge ${cls}">${esc(r.content_type || '-')}</span></td>
+                        <td>${esc(r.question)}</td>
+                        <td class="ans">${esc(r.answer)}</td>
+                        <td class="actions"><button class="danger">删除</button></td>
+                    `;
+                    tr.querySelector('button').onclick = () => deleteDoc(r.id);
+                    tbody.appendChild(tr);
+                }
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty">加载失败：${esc(e.message)}</td></tr>`;
+            }
+        }
+
+        async function deleteDoc(id) {
+            if (!confirm(`确定删除文档 id=${id}？`)) return;
+            try {
+                await api('DELETE', `/api/docs/${id}?collection=${encodeURIComponent(state.collection)}`);
+                show(`已删除文档 ${id}`);
+                await loadCollections();
+                load();
+            } catch (e) {
+                show(`删除失败：${e.message}`, false);
+            }
+        }
+
+        document.getElementById('btnQuery').onclick = () => {
+            state.collection = sel.value;
+            state.category = document.getElementById('category').value.trim();
+            state.pageSize = Math.max(1, Math.min(100, parseInt(document.getElementById('pageSize').value) || 10));
+            state.page = 1;
+            load();
+        };
+
+        document.getElementById('btnClear').onclick = async () => {
+            if (!state.collection) return;
+            if (!confirm(`确定清空集合「${state.collection}」里的所有文档？集合本身会保留。`)) return;
+            try {
+                const r = await api('DELETE', `/api/docs?collection=${encodeURIComponent(state.collection)}`);
+                show(`已清空，删除 ${r.cleared} 条`);
+                state.page = 1;
+                await loadCollections();
+                load();
+            } catch (e) {
+                show(`清空失败：${e.message}`, false);
+            }
+        };
+
+        document.getElementById('prev').onclick = () => {
+            if (state.page > 1) { state.page--; load(); }
+        };
+        document.getElementById('next').onclick = () => { state.page++; load(); };
+
+        sel.onchange = () => {
+            state.collection = sel.value;
+            state.page = 1;
+            load();
+        };
+        document.getElementById('category').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('btnQuery').click();
+        });
+
+        (async () => {
+            await loadCollections();
+            load();
+        })();
+    </script>
+</body>
+</html>

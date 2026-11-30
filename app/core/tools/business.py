@@ -76,3 +76,24 @@ async def query_faq(keyword: str) -> dict:
         return {"hits": [], "message": f"未找到与「{keyword}」相关的常见问题"}
     return {"hits": [{"question": h["question"], "answer": h["answer"]} for h in hits]}
 
+
+# ---------------------------------------------------------------- 写类工具
+
+
+class TicketInput(BaseModel):
+    summary: str = Field(description="问题摘要,如『退货申请被拒,要求人工介入』")
+
+
+@tool(args_schema=TicketInput)
+async def create_ticket(summary: str, conversation_id: int | None = None) -> dict:
+    """创建人工服务工单。用于用户明确要求转人工,或问题需要人工跟进时。"""
+    # conversation_id 由 execute_tool_call 系统注入,模型不可见
+    ticket_id = random.Random(f"ticket:{conversation_id}:{summary}").randint(1000, 9999)
+    return {
+        "ticket_id": f"T{ticket_id}",
+        "summary": summary,
+        "conversation_id": conversation_id,
+        "status": "已受理",
+        "message": "已为您创建工单,客服会在 24 小时内联系您",
+    }
+

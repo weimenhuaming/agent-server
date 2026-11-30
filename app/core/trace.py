@@ -3,8 +3,7 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 import asyncio
 
-from core.agent import ConversationNotFound
-from core.llm.llm import get_chat_model
+from app.core.llm.llm import get_chat_model
 from app.config import settings
 from app.core.memory.memory import trim_history
 from app.core.llm.prompt import AGENT_SYSTEM
@@ -54,6 +53,9 @@ async def _prepare_turn(
     """
     conv_repo = ConversationRepo(db)
     msg_repo = MessageRepo(db)
+
+    # 延迟导入：agent 也 import 本模块，放函数内避免循环导入
+    from app.core.agent import ConversationNotFound
 
     if conversation_id is None:
         conv = await conv_repo.create(user_id)

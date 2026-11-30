@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>向量库集合管理</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 24px;
+            font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: #f5f6f8; color: #1f2328;
+        }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        .sub { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+        .sub a { color: #2563eb; }
+        .card {
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+            padding: 16px 18px; margin-bottom: 16px;
+        }
+        .card h2 { font-size: 14px; margin: 0 0 12px; color: #374151; }
+        .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        input[type=text] {
+            flex: 1; min-width: 200px; padding: 8px 10px;
+            border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;
+        }
+        input[type=text]:focus { outline: none; border-color: #2563eb; }
+        button {
+            padding: 8px 14px; border-radius: 6px; border: 1px solid #d1d5db;
+            background: #fff; font-size: 14px; cursor: pointer;
+        }
+        button:hover { background: #f3f4f6; }
+        button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+        button.primary:hover { background: #1d4ed8; }
+        button.danger { color: #b91c1c; border-color: #fca5a5; }
+        button.danger:hover { background: #fef2f2; }
+        button:disabled { opacity: .5; cursor: not-allowed; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f0f1f3; }
+        th { color: #6b7280; font-weight: 500; font-size: 12px; text-transform: uppercase; }
+        td.actions { text-align: right; white-space: nowrap; }
+        td.actions button { padding: 4px 10px; font-size: 13px; margin-left: 6px; }
+        .empty { color: #9ca3af; padding: 20px 0; text-align: center; }
+        #msg {
+            padding: 10px 12px; border-radius: 6px; font-size: 13px;
+            margin-bottom: 12px; display: none; white-space: pre-wrap;
+        }
+        #msg.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        #msg.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .tag { font-size: 12px; color: #6b7280; }
+        .path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #6b7280; }
+    </style>
+</head>
+<body>
+    <h1>向量库集合管理</h1>
+    <div class="sub">
+        测试接口 · <a href="/static/docs.html">文档管理 →</a>
+    </div>
+
+    <div id="msg"></div>
+
+    <div class="card">
+        <h2>新建集合 <span class="path">POST /api/collections</span></h2>
+        <div class="row">
+            <input type="text" id="newName" placeholder="集合名，如 kb_faq（字母/数字/下划线）">
+            <button class="primary" id="btnCreate">新建</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>
+            集合列表 <span class="path">GET /api/collections</span>
+            <button style="float:right;padding:4px 10px;font-size:13px" id="btnRefresh">刷新</button>
+        </h2>
+        <table>
+            <thead>
+                <tr><th>集合名</th><th style="width:120px">记录数</th><th style="width:260px"></th></tr>
+            </thead>
+            <tbody id="tbody">
+                <tr><td colspan="3" class="empty">加载中…</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const msg = document.getElementById('msg');
+        const tbody = document.getElementById('tbody');
+
+        function show(text, ok = true) {
+            msg.textContent = text;
+            msg.className = ok ? 'ok' : 'err';
+            clearTimeout(show._t);
+            show._t = setTimeout(() => { msg.className = ''; }, 4000);
+        }
+
+        async function api(method, url, body) {
+            const opt = { method, headers: {} };
+            if (body) {
+                opt.headers['Content-Type'] = 'application/json';
+                opt.body = JSON.stringify(body);
+            }
+            const res = await fetch(url, opt);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(data.detail || `${res.status} ${res.statusText}`);
+            }
+            return data;
+        }
+
+        async function load() {
+            tbody.innerHTML = '<tr><td colspan="3" class="empty">加载中…</td></tr>';
+            try {
+                const list = await api('GET', '/api/collections');
+                if (!list.length) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="empty">还没有任何集合</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = '';
+                for (const c of list) {
+                    const tr = document.createElement('tr');
+
+                    const tdName = document.createElement('td');
+                    tdName.textContent = c.name;
+
+                    const tdCount = document.createElement('td');
+                    tdCount.textContent = c.count;
+                    tdCount.className = 'tag';
+
+                    const tdAct = document.createElement('td');
+                    tdAct.className = 'actions';
+
+                    const bDocs = document.createElement('button');
+                    bDocs.textContent = '查看文档';
+                    bDocs.onclick = () => {
+                        location.href = `/static/docs.html?collection=${encodeURIComponent(c.name)}`;
+                    };
+
+                    const bDel = document.createElement('button');
+                    bDel.textContent = '删除';
+                    bDel.className = 'danger';
+                    bDel.onclick = async () => {
+                        if (!confirm(`确定删除集合「${c.name}」？其中所有向量都会被删除。`)) return;
+                        bDel.disabled = true;
+                        try {
+                            const r = await api('DELETE', `/api/collections/${encodeURIComponent(c.name)}`);
+                            show(r.deleted ? `已删除集合 ${r.name}` : `集合 ${r.name} 原本就不存在`);
+                            load();
+                        } catch (e) {
+                            bDel.disabled = false;
+                            show(`删除失败：${e.message}`, false);
+                        }
+                    };
+
+                    tdAct.append(bDocs, bDel);
+                    tr.append(tdName, tdCount, tdAct);
+                    tbody.appendChild(tr);
+                }
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="3" class="empty">加载失败：${e.message}</td></tr>`;
+            }
+        }
+
+        document.getElementById('btnCreate').onclick = async () => {
+            const input = document.getElementById('newName');
+            const name = input.value.trim();
+            if (!name) { show('请先输入集合名', false); return; }
+            const btn = document.getElementById('btnCreate');
+            btn.disabled = true;
+            try {
+                const r = await api('POST', '/api/collections', { name });
+                show(r.created ? `已新建集合 ${r.name}` : `集合 ${r.name} 已存在，直接复用`);
+                input.value = '';
+                load();
+            } catch (e) {
+                show(`新建失败：${e.message}`, false);
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        document.getElementById('newName').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('btnCreate').click();
+        });
+        document.getElementById('btnRefresh').onclick = load;
+
+        load();
+    </script>
+</body>
+</html>

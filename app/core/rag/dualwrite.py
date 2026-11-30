@@ -40,7 +40,9 @@ async def write_pending(db: AsyncSession, chunks: list[Chunk]) -> list[int]:
     return ids
 
 
-async def vectorize_pending(db: AsyncSession, client, batch_size: int = 64) -> int:
+async def vectorize_pending(
+    db: AsyncSession, client, collection: str = "knowledge", batch_size: int = 64
+) -> int:
     """
     幂等可重跑：取 pending → 拼文本向量化 → Milvus upsert(PK=id) → 标 done。
     崩在任意批，重跑只捡剩余 pending；Milvus 按 id upsert，天然无重。
@@ -74,7 +76,7 @@ async def vectorize_pending(db: AsyncSession, client, batch_size: int = 64) -> i
             }
             for r, v in zip(batch, vectors)
         ]
-        DocumentRepo(client).upsert(rows)
+        DocumentRepo(client).upsert(collection, rows)
         for r in batch:
             await repo.mark_vectorized(r.id, str(r.id))
         # 每批提交一次：Milvus 已 upsert，状态落库后可安全重跑
