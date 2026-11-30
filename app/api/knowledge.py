@@ -3,8 +3,8 @@ import logging
 from fastapi import APIRouter, HTTPException, Query
 
 from app.schemas.knowledge import DocumentView
-from app.services import service_kb_docs
-from app.services.service_kb_docs import DEFAULT_PAGE_SIZE
+from services.db_service.service_db_knowledge import DEFAULT_PAGE_SIZE
+from services.kb_service import docs_svc
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -18,7 +18,7 @@ async def list_documents(
 ) -> list[DocumentView]:
     """分页列出向量库中的所有文档（切块），可按分类过滤。"""
     try:
-        rows = await service_kb_docs.list_documents(page, page_size, category)
+        rows = await docs_svc.list_documents(page, page_size, category)
     except Exception:
         logger.exception("读取向量库文档失败 category=%s", category)
         raise HTTPException(status_code=503, detail="向量库暂时不可用,请稍后重试")

@@ -35,3 +35,14 @@ async def get_db() -> AsyncGenerator[AsyncSession, Any]:
             raise
         finally:
             await session.close()
+
+# 初始化数据库，如果不存在数据表，则根据 Model 配置，创建所有数据库表
+async def init_db() -> None:
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+# 关闭数据库连接
+# 显然，init_db() 和 close_db() 这两个方法应当在 main.py 中的 lifespan() 使用
+# 在应用开启时执行和应用关闭时执行
+async def close_db() -> None:
+    await engine.dispose()

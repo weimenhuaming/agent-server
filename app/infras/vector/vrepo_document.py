@@ -1,6 +1,9 @@
 from pymilvus import MilvusClient
 
-from app.infras.vector.vrepo_collection import COLLECTION, FIELD_VECTOR
+from app.infras.vector.vrepo_collection import FIELD_VECTOR
+
+# 默认集合名（历史默认值；集合名以调用方传入为准）
+COLLECTION = "knowledge"
 
 
 class DocumentRepo:

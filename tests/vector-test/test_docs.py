@@ -7,8 +7,7 @@
 
 import asyncio
 
-from app.services import service_kb_docs
-from app.services.service_kb_docs import DEFAULT_PAGE_SIZE
+from services.db_service.service_db_knowledge import DEFAULT_PAGE_SIZE
 
 
 def _one_line(value) -> str:

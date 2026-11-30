@@ -1,10 +1,12 @@
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from app.api import setup_routers
 from app.config import settings
+from infras.db.mysql_client import init_db
+from infras.vector.milvus_client import init_kb
+
 app = FastAPI(title=settings.app_name)
 
 setup_routers(app)
@@ -17,6 +19,10 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 def main() -> None:
     """程序入口：启动 uvicorn 服务。"""
     import uvicorn
+
+    # 初始化数据库和vector
+    init_db()
+    init_kb()
 
     uvicorn.run(
         "app.main:app",

@@ -20,13 +20,3 @@ async def list_documents(
     """
     client = client or milvus_client.get_client()
     return DocumentRepo(client).list_docs(page, page_size, category)
-
-
-async def clear_documents(client=None) -> int:
-    """
-    清空向量库中的所有向量记录（保留集合结构，可继续写入）。
-    :param client: 可注入的 MilvusClient，便于测试
-    :return: 删除前的记录条数
-    """
-    client = client or milvus_client.get_client()
-    return DocumentRepo(client).clear()
