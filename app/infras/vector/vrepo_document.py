@@ -1,11 +1,9 @@
 from pymilvus import MilvusClient
 
-from app.infras.vector.vrepo_collection import FIELD_VECTOR
+from app.infras.vector.vrepo_collection import FIELD_TEXT, FIELD_VECTOR
 
 
 class DocumentRepo:
-    """Milvus 中向量记录（切块）的增删改查。"""
-
     DEFAULT_FIELDS = [
         "chunk_id",
         "doc_id",
@@ -34,15 +32,19 @@ class DocumentRepo:
             if chunk_no is None:
                 tail = chunk_id.rsplit("_", 1)[-1]
                 chunk_no = int(tail) if tail.isdigit() else 0
+            question = r["question"]
+            answer = r["answer"]
             payload.append(
                 {
                     "id": r["id"],
                     FIELD_VECTOR: r["vector"],
+                    # text 供 BM25 分词，sparse 由集合上的 BM25 Function 自动生成
+                    FIELD_TEXT: f"{question}\n{answer}"[:16000],
                     "chunk_id": chunk_id,
                     "doc_id": r.get("doc_id") or "",
                     "chunk_no": int(chunk_no),
-                    "question": r["question"],
-                    "answer": r["answer"],
+                    "question": question,
+                    "answer": answer,
                     "content_type": r.get("content_type") or "",
                     "created_at": int(r.get("created_at") or 0),
                     "updated_at": int(r.get("updated_at") or 0),
@@ -51,25 +53,6 @@ class DocumentRepo:
                 }
             )
         self.client.upsert(collection, payload)
-
-    def search(self, collection: str, vector: list[float], top_k: int) -> list[dict]:
-        res = self.client.search(
-            collection,
-            data=[vector],
-            limit=top_k,
-            anns_field=FIELD_VECTOR,
-            output_fields=["question", "answer"],
-            search_params={"metric_type": "COSINE"},
-        )
-        return [
-            {
-                "id": h["id"],
-                "score": float(h["distance"]),
-                "question": h["entity"]["question"],
-                "answer": h["entity"]["answer"],
-            }
-            for h in res[0]
-        ]
 
     def delete(self, collection: str, id: int) -> None:
         self.client.delete(collection, filter=f"id == {int(id)}")

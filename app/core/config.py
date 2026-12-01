@@ -3,7 +3,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent  # 项目根目录
 ENV_FILE = BASE_DIR / ".env"
 
 
@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     retrieval_min_score: float = 0.4
 
     # ---------- 混合检索 + 重排 ----------
-    rerank_model: str = "bge-reranker-v2-m3"
+    rerank_model: str = "BAAI/bge-reranker-v2-m3"
     recall_top_k: int = 50  # dense/BM25 各召回 Top-50
     rerank_top_k: int = 10  # 精排出 Top-10
     rerank_min_score: float = 0.3  # 重排最高分低于此 → 检索证据低，拒答

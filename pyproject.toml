@@ -6,6 +6,7 @@ dependencies = [
     "asyncmy>=0.2.9",
     "cryptography>=50.0.2",
     "fastapi>=0.162.2",
+    "jieba>=0.42.1",
     "langchain>=1.4.9",
     "langchain-openai>=1.7.4",
     "langchain-text-splitters>=1.1.3",
