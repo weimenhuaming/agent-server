@@ -8,8 +8,8 @@ from langchain_core.language_models import BaseChatModel
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import agent
-from app.core.llm.llm import get_chat_model
+from services.agent_service import agent
+from services.agent_service.llm.llm import get_chat_model
 from app.infras.db.mysql_client import get_db
 from app.schemas.chat import ChatRequest
 

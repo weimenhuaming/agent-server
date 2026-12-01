@@ -8,7 +8,7 @@
 
 from openai import OpenAI
 
-from app.config import settings
+from core.config import settings
 
 
 def test_embedding_smoke():

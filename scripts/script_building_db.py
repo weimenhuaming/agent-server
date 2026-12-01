@@ -8,7 +8,7 @@ import asyncio
 import json
 from pathlib import Path
 
-from app.core.rag.dualwrite import write_pending
+from services.agent_service.rag.dualwrite import write_pending
 from app.infras.db.mysql_client import AsyncSessionLocal
 from app.infras.vector.chunks import Chunk
 

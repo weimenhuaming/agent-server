@@ -101,10 +101,11 @@ uv add "pymilvus[milvus-lite]"
 > - **`data/` 目录要先存在**，Milvus Lite 不会自动创建父目录，会报 `Open local milvus failed, dir: data not exists`。
 
 ### 2. 连接
+
 ```python
 from pymilvus import MilvusClient
 
-from app.config import settings
+from core.config import settings
 
 client = MilvusClient(uri=settings.milvus_uri)
 ```
@@ -243,7 +244,7 @@ embedding 模型（如 BAAI/bge-m3）  ──►  查询向量
 ```python
 from openai import OpenAI
 
-from app.config import settings
+from core.config import settings
 
 # 硅基流动等平台提供 OpenAI 兼容的 embedding 接口
 embed_client = OpenAI(
@@ -251,9 +252,10 @@ embed_client = OpenAI(
     api_key=settings.embed_api_key,
 )
 
+
 def embed(text: str) -> list[float]:
     resp = embed_client.embeddings.create(
-        model=settings.embed_model,     # BAAI/bge-m3
+        model=settings.embed_model,  # BAAI/bge-m3
         input=text,
     )
     return resp.data[0].embedding

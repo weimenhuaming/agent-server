@@ -3,7 +3,7 @@
 运行：uv run pytest tests/rag-test/test_rag.py -v -s
 """
 
-from app.core.rag import retrieval
+from services.agent_service.rag import retrieval
 
 
 async def test_search_knowledge_filters_by_min_score():

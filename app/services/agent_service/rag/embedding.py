@@ -1,6 +1,6 @@
 from openai import AsyncOpenAI
 
-from app.config import settings
+from core.config import settings
 
 
 def _client() -> AsyncOpenAI:

@@ -3,12 +3,12 @@ from dataclasses import dataclass
 from sqlalchemy.ext.asyncio import AsyncSession
 import asyncio
 
-from app.core.llm.llm import get_chat_model
-from app.config import settings
-from app.core.memory.memory import trim_history
-from app.core.llm.prompt import AGENT_SYSTEM
-from app.core.tools.infra import ToolRun, execute_tool_call
-from app.core.tools.registry import get_all_tools
+from services.agent_service.llm.llm import get_chat_model
+from core.config import settings
+from services.agent_service.memory.memory import trim_history
+from services.agent_service.llm.prompt import AGENT_SYSTEM
+from services.agent_service.tools.infra import ToolRun, execute_tool_call
+from services.agent_service.tools.registry import get_all_tools
 from app.infras.db.models import Message
 from app.infras.db.repo_conversation import ConversationRepo
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
@@ -55,7 +55,7 @@ async def _prepare_turn(
     msg_repo = MessageRepo(db)
 
     # 延迟导入：agent 也 import 本模块，放函数内避免循环导入
-    from app.core.agent import ConversationNotFound
+    from services.agent_service.agent import ConversationNotFound
 
     if conversation_id is None:
         conv = await conv_repo.create(user_id)

@@ -7,7 +7,7 @@
 
 from pymilvus import MilvusClient
 
-from app.config import settings
+from core.config import settings
 
 
 def test_milvus_connect():

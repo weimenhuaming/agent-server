@@ -6,7 +6,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from app.api import setup_routers
-from app.config import settings
+from core.config import settings
 from app.infras.db.mysql_client import init_db
 from app.infras.vector.milvus_client import init_kb
 

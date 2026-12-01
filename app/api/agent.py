@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import agent
+from services.agent_service import agent
 from app.infras.db.mysql_client import get_db
 from app.schemas.agent import AgentRequest, AgentResponse, ToolCallView, ToolResultView
 

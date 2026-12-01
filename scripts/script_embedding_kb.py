@@ -7,7 +7,7 @@
 import argparse
 import asyncio
 
-from app.core.rag.dualwrite import vectorize_pending
+from services.agent_service.rag.dualwrite import vectorize_pending
 from app.infras.db.mysql_client import AsyncSessionLocal
 from app.infras.vector import milvus_client
 from app.infras.vector.vrepo_collection import CollectionRepo

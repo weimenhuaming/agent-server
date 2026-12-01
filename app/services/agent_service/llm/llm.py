@@ -1,6 +1,6 @@
 from langchain_openai import ChatOpenAI
 
-from app.config import settings
+from core.config import settings
 
 def get_chat_model(streaming: bool = False) -> ChatOpenAI:
     """直连聊天上游。地址、模型名、密钥全从 .env 来,换上游不动这里。"""

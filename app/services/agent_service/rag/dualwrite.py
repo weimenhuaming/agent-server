@@ -9,7 +9,7 @@ from collections.abc import Iterator
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.rag import embedding
+from services.agent_service.rag import embedding
 from app.infras.db.repo_knowledge import KnowledgeRepo
 from app.infras.vector.chunks import Chunk
 from app.infras.vector.vrepo_document import DocumentRepo

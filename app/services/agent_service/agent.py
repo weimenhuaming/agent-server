@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.infras.db.repo_message import MessageRepo
-from app.core.trace import _prepare_turn, _text
+from services.agent_service.trace import _prepare_turn, _text
 
 
 class ConversationNotFound(Exception):

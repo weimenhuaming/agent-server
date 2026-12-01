@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 from langchain_core.messages import ToolMessage
 
-from app.core.tools import registry
+from services.agent_service.tools import registry
 
 logger = logging.getLogger(__name__)
 

@@ -1,1 +1,1 @@
-"""业务服务层：编排 infra 层能力，供 api 层调用（不依赖 core）。"""
+"""业务服务层：编排 infra 层能力，供 api 层调用（不依赖 agent_service）。"""

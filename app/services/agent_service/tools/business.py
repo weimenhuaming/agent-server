@@ -2,9 +2,8 @@ import random
 
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
-from typing import Literal
 
-from app.core.rag import retrieval
+from services.agent_service.rag import retrieval
 
 
 # ---------------------------------------------------------------- mock 工具

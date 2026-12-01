@@ -1,6 +1,6 @@
 from pymilvus import MilvusClient
 
-from app.config import settings
+from core.config import settings
 
 
 def get_client(uri: str | None = None) -> MilvusClient:

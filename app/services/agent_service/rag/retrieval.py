@@ -1,7 +1,7 @@
 """在线检索：问题向量化 → Milvus Top-K → 阈值过滤。"""
 
-from app.config import settings
-from app.core.rag import embedding
+from core.config import settings
+from services.agent_service.rag import embedding
 from app.infras.vector import milvus_client
 from app.infras.vector.vrepo_document import DocumentRepo
 
